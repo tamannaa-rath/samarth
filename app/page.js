@@ -1,69 +1,39 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useState } from "react";
+
+const APPS = [
+  { id: "pay", name: "UPI Pay", icon: "₹", color: "#2F4BC7" },
+  { id: "chat", name: "Chat", icon: "💬", color: "#23804F" },
+  { id: "phone", name: "Phone", icon: "📞", color: "#A9E0B4" },
+  { id: "photos", name: "Photos", icon: "🌄", color: "#FFFFFF" },
+];
 
 export default function Home() {
+  const [screen, setScreen] = useState("home");
+  const openApp = APPS.find((app) => app.id === screen);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="page">
+      <p className="guide">Touch any picture. You can't break anything.</p>
+
+      <div className="phone">
+        {screen === "home" ? (
+          <div className="apps">
+            {APPS.map((app) => (
+              <button key={app.id} className="app" onClick={() => setScreen(app.id)}>
+                <span className="icon" style={{ background: app.color }}>{app.icon}</span>
+                {app.name}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="opened">
+            <h1>You opened {openApp.name}</h1>
+            <button className="back" onClick={() => setScreen("home")}>Back</button>
+          </div>
+        )}
+      </div>
+    </main>
   );
 }
