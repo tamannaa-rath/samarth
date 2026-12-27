@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DialPage, HelplineCall, Quiz } from "./ReportApp";
 import { Ringing, ScamCall } from "./CallApp";
 import PayApp, { PinPage } from "./PayApp";
 import PhoneHome, { appName } from "./PhoneHome";
 import { getStep } from "./lesson";
-import { speak } from "./voice";
+import { helperReply } from "./helper";
+import { hasSecretNumber } from "./scammer";
+import { listen, speak } from "./voice";
 import { WORDS } from "./words";
 
 const SHOPS = [
@@ -25,6 +27,9 @@ export default function Home() {
   const [screen, setScreen] = useState("home");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
+  const [answer, setAnswer] = useState(null); // the helper's answer to her question
+  const [asking, setAsking] = useState(false);
+  const askedOn = useRef(null); // the screen she asked on, so a late answer isn't spoken elsewhere
   const t = WORDS[lang || "en"];
   const shop = SHOPS[alone ? 1 : 0];
   const step = getStep(screen, shop, amount, pin, t);
@@ -56,12 +61,13 @@ export default function Home() {
   if (screen === "quiz") say = t.quiz;
   if (screen === "final") say = t.final;
   if (screen === "real") say = t.real;
+  if (answer) say = answer.text;
   const ending = { fooled: t.fooledTitle, safe: t.safeTitle, final: t.finalTitle, real: t.realTitle }[screen];
 
   useEffect(() => {
     // The helper stays quiet while the phone rings and the scammer talks.
     if (lang && !["ringing", "call", "helpline"].includes(screen)) speak(say, lang);
-  }, [lang, screen, say]);
+  }, [lang, screen, say, answer]);
 
   function go(next) {
     if (next === "home") {
@@ -69,14 +75,26 @@ export default function Home() {
       setPin("");
     }
     setHelped(false);
+    setAnswer(null);
+    askedOn.current = null;
     setScreen(next);
+  }
+
+  async function ask() {
+    setAsking(true);
+    askedOn.current = screen;
+    const heard = await listen(lang);
+    let text = t.askAgain;
+    if (hasSecretNumber(heard)) text = t.secret;
+    else if (heard) text = await helperReply(heard, lang, screen);
+    setAsking(false);
+    if (askedOn.current === screen) setAnswer({ text });
   }
 
   // Paid the first shop: do it alone. Paid the second shop: the phone rings.
   function finishedPaying() {
     if (alone) {
-      setAmount("");
-      setPin("");
+      go("home");
       setScreen("ringing");
     } else {
       setAlone(true);
@@ -123,9 +141,12 @@ export default function Home() {
       )}
       <p className="guide">{ending ? "" : say}</p>
       {!inCall && !ending && screen !== "helpline" && (
-        <button className="again" onClick={() => (quiet ? setHelped(true) : speak(say, lang))}>
-          {quiet ? t.helpMe : t.again}
-        </button>
+        <div className="two">
+          <button className="again" onClick={() => (quiet && !answer ? setHelped(true) : speak(say, lang))}>
+            {quiet && !answer ? t.helpMe : t.again}
+          </button>
+          <button className="again white" disabled={asking} onClick={ask}>{asking ? t.listening : t.askMe}</button>
+        </div>
       )}
       {screen === "trap" && <button className="again" onClick={() => speak(t.trapRead, lang)}>{t.readToMe}</button>}
 

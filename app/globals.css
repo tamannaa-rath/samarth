@@ -112,3 +112,4 @@ button { border: 0; font: inherit; cursor: pointer; }
 /* Real help is always red, so it never looks like practice */
 .real { background: #a32018; color: white; }
 a.back { display: grid; place-items: center; text-decoration: none; }
+.again.white { background: white; }

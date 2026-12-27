@@ -43,8 +43,10 @@ export function ScamCall({ t, lang, onTake, onCut }) {
     }
     setNote("");
     setLines((old) => [...old, { who: "me", text }]);
+    setBusy(true);
     const reply = await scammerReply(text, lines.length, lang);
     if (!onCall.current) return;
+    setBusy(false);
     setLines((old) => [...old, { who: "scammer", text: reply }]);
     speak(reply, lang, "scammer");
   }

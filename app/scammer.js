@@ -1,4 +1,6 @@
-// The scammer's lines. In the next step, AI will write these replies instead.
+import { askAI } from "./ai";
+
+// Written lines, used when the AI is not available. The first line is always the same.
 const LINES = {
   en: {
     hello: "Hello, I am Rakesh from your bank. You have a refund of 2,000 rupees. Enter your PIN and take it.",
@@ -23,6 +25,9 @@ export function scammerHello(lang) {
 }
 
 export async function scammerReply(heard, turn, lang) {
+  const reply = await askAI("scammer", heard, lang, "call");
+  if (reply) return reply;
+
   const lines = LINES[lang];
   const said = heard.toLowerCase();
   if (/son|daughter|husband|wife|family|बेट|परिवार|घर|पति|पत्नी/.test(said)) return lines.family;
