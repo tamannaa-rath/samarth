@@ -113,3 +113,18 @@ button { border: 0; font: inherit; cursor: pointer; }
 .real { background: #a32018; color: white; }
 a.back { display: grid; place-items: center; text-decoration: none; }
 .again.white { background: white; }
+
+/* Help on a real screen */
+.photo-box { flex: 1; min-height: 0; overflow: auto; border-radius: 24px; background: #0a3a32; }
+.photo { position: relative; }
+.photo img { width: 100%; display: block; }
+.photo-ring { position: absolute; border: 5px solid #e8590c; border-radius: 14px; box-sizing: content-box; margin: -13px; padding: 8px; box-shadow: 0 0 0 4px white; }
+.photo-tip { margin: 0; padding: 24px; color: white; font-size: 21px; line-height: 1.45; }
+.wishes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick { display: grid; place-items: center; text-align: center; background: #ffb22e; cursor: pointer; }
+.pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pick:focus-within { outline: 4px solid white; }
+.home-button { padding: 6px 10px; line-height: 1.2; }
+
+/* How practice went */
+.record { padding: 12px 16px; border-radius: 18px; background: #eaf1ee; display: grid; gap: 2px; font-size: 18px; text-align: left; }

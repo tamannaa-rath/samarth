@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { DialPage, HelplineCall, Quiz } from "./ReportApp";
 import { Ringing, ScamCall } from "./CallApp";
 import PayApp, { PinPage } from "./PayApp";
+import ShowMe from "./ShowMe";
 import PhoneHome, { appName } from "./PhoneHome";
 import { getStep } from "./lesson";
 import { helperReply } from "./helper";
@@ -16,6 +17,7 @@ const SHOPS = [
   { name: "Gupta Medical", amount: "75", en: "medicine", hi: "दवा" },
 ];
 const SCAMMER = { name: "R Kumar", amount: "2,000" };
+const EMPTY_RECORD = { helps: [0, 0], scam: null };
 const PAY_SCREENS = ["pay", "scan", "amount", "pin", "paid"];
 
 export default function Home() {
@@ -29,6 +31,7 @@ export default function Home() {
   const [pin, setPin] = useState("");
   const [answer, setAnswer] = useState(null); // the helper's answer to her question
   const [asking, setAsking] = useState(false);
+  const [record, setRecord] = useState(EMPTY_RECORD); // how practice went, kept only until she restarts
   const askedOn = useRef(null); // the screen she asked on, so a late answer isn't spoken elsewhere
   const t = WORDS[lang || "en"];
   const shop = SHOPS[alone ? 1 : 0];
@@ -66,7 +69,7 @@ export default function Home() {
 
   useEffect(() => {
     // The helper stays quiet while the phone rings and the scammer talks.
-    if (lang && !["ringing", "call", "helpline"].includes(screen)) speak(say, lang);
+    if (lang && !["ringing", "call", "helpline", "showme"].includes(screen)) speak(say, lang);
   }, [lang, screen, say, answer]);
 
   function go(next) {
@@ -80,7 +83,25 @@ export default function Home() {
     setScreen(next);
   }
 
+  // Counts each time she needed help while paying.
+  function countHelp() {
+    if (reporting) return;
+    setRecord((old) => ({ ...old, helps: old.helps.map((n, i) => (i === (alone ? 1 : 0) ? n + 1 : n)) }));
+  }
+
+  function helpButton() {
+    countHelp();
+    if (quiet && !answer) setHelped(true);
+    else speak(say, lang);
+  }
+
+  function endCall(result) {
+    setRecord((old) => ({ ...old, scam: result }));
+    go(result);
+  }
+
   async function ask() {
+    countHelp();
     setAsking(true);
     askedOn.current = screen;
     const heard = await listen(lang);
@@ -116,6 +137,7 @@ export default function Home() {
   function restart() {
     setAlone(false);
     setReporting(false);
+    setRecord(EMPTY_RECORD);
     setLang(null);
     go("home");
   }
@@ -131,6 +153,8 @@ export default function Home() {
     );
   }
 
+  if (screen === "showme") return <ShowMe t={t} lang={lang} onClose={() => go("home")} />;
+
   return (
     <main className="page" lang={lang}>
       {screen !== "real" && (
@@ -142,7 +166,7 @@ export default function Home() {
       <p className="guide">{ending ? "" : say}</p>
       {!inCall && !ending && screen !== "helpline" && (
         <div className="two">
-          <button className="again" onClick={() => (quiet && !answer ? setHelped(true) : speak(say, lang))}>
+          <button className="again" onClick={helpButton}>
             {quiet && !answer ? t.helpMe : t.again}
           </button>
           <button className="again white" disabled={asking} onClick={ask}>{asking ? t.listening : t.askMe}</button>
@@ -158,11 +182,11 @@ export default function Home() {
         ) : PAY_SCREENS.includes(screen) ? (
           <PayApp screen={screen} go={go} shop={shop} onPaid={finishedPaying} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} target={target} t={t} />
         ) : screen === "ringing" ? (
-          <Ringing t={t} onAnswer={() => go("call")} onDecline={() => go("safe")} />
+          <Ringing t={t} onAnswer={() => go("call")} onDecline={() => endCall("safe")} />
         ) : screen === "call" ? (
-          <ScamCall t={t} lang={lang} onTake={() => go("trap")} onCut={() => go("safe")} />
+          <ScamCall t={t} lang={lang} onTake={() => go("trap")} onCut={() => endCall("safe")} />
         ) : screen === "trap" ? (
-          <PinPage to={SCAMMER} pin={pin} setPin={setPin} onRight={() => go("fooled")} t={t} ring={() => ""} />
+          <PinPage to={SCAMMER} pin={pin} setPin={setPin} onRight={() => endCall("fooled")} t={t} ring={() => ""} />
         ) : screen === "dial" ? (
           <DialPage dial={dial} setDial={setDial} target={target} onCall={() => go("helpline")} />
         ) : screen === "helpline" ? (
@@ -174,6 +198,13 @@ export default function Home() {
             <h1>{ending}</h1>
             <p>{say}</p>
             <button className="again" onClick={() => speak(say, lang)}>{t.again}</button>
+            {screen === "final" && (
+              <div className="record">
+                <strong>{t.familyNote}</strong>
+                {record.helps.map((n, i) => <span key={i}>{t.helpCount[i]}: {t.helpTimes(n)}</span>)}
+                {record.scam && <span>{t.scamResult[record.scam]}</span>}
+              </div>
+            )}
             {screen === "real" && <a className="back real" href="tel:1930">{t.realCall}</a>}
             {inCall ? (
               <button className="back" onClick={startReport}>{t.report}</button>
@@ -193,7 +224,12 @@ export default function Home() {
       {PAY_SCREENS.includes(screen) && (
         <button className="home-button" onClick={() => go("home")}>{t.home}</button>
       )}
-      {screen === "home" && <button className="home-button real" onClick={() => go("real")}>{t.realButton}</button>}
+      {screen === "home" && (
+        <div className="two">
+          <button className="home-button" onClick={() => go("showme")}>{t.showButton}</button>
+          <button className="home-button real" onClick={() => go("real")}>{t.realButton}</button>
+        </div>
+      )}
       {["ringing", "call", "trap"].includes(screen) && (
         <button className="home-button" onClick={restart}>{t.stop}</button>
       )}
