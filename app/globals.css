@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 
-body { margin: 0; background: #0f5145; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #0f5145; font-family: Mukta, system-ui, sans-serif; }
 
 button { border: 0; font: inherit; cursor: pointer; }
 
@@ -8,35 +8,43 @@ button { border: 0; font: inherit; cursor: pointer; }
   max-width: 430px;
   height: 100dvh;
   margin: 0 auto;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
-.guide { margin: 0; color: white; font-size: 22px; font-weight: 600; }
+.guide { margin: 0; color: white; font-size: 21px; font-weight: 600; line-height: 1.3; }
 
 .phone {
   flex: 1;
   border: 6px solid #14191d;
+  min-height: 0;
   border-radius: 34px;
   overflow: hidden;
-  background: #27567a;
+  display: flex;
+  flex-direction: column;
+  background: #14191d;
 }
 
-.apps { padding: 32px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 8px; }
+.status { padding: 2px 20px; display: flex; justify-content: space-between; color: white; font-size: 15px; font-weight: 600; }
+.screen { flex: 1; min-height: 0; background: white; }
 
-.app { background: none; color: white; font-size: 18px; font-weight: 600; }
+/* Practice phone home screen */
+.phone-home { position: relative; height: 100%; display: flex; flex-direction: column; color: white; }
+.wallpaper { position: absolute; inset: 0; width: 100%; height: 100%; }
+.big-clock { position: relative; padding: 14px 20px; font-size: 52px; line-height: 1; }
+.apps { position: relative; margin-top: auto; padding: 0 6px 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 2px; }
+.dock { margin: 0 6px 8px; padding: 10px 0 8px; border-radius: 26px; background: rgba(8, 24, 34, 0.55); }
+.app { padding: 0; background: none; color: white; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.icon { width: 60px; height: 60px; margin: 0 auto 4px; border-radius: 15px; display: block; }
+.app-icon { width: 60px; height: 60px; border-radius: 15px; display: block; }
 
-.icon {
-  width: 68px;
-  height: 68px;
-  margin: 0 auto 6px;
-  border-radius: 18px;
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-}
+/* The four steps, at the top */
+.stages { display: flex; align-items: center; gap: 6px; color: #ffd88f; font-size: 17px; }
+.stages span { width: 26px; height: 8px; border-radius: 4px; background: #3f7a6d; }
+.stages .on { background: #ffb22e; }
+.stages strong { margin-left: 6px; line-height: 1; }
 
 .opened { height: 100%; padding: 32px 20px; background: white; text-align: center; }
 
@@ -47,8 +55,16 @@ button { border: 0; font: inherit; cursor: pointer; }
 .payapp p { margin: 0; padding: 8px 12px; }
 .bar { margin: 0; padding: 14px; background: #2f4bc7; color: white; font-size: 22px; }
 .demo { background: #ffe3a8; font-size: 17px; font-weight: 600; }
-.actions { padding: 20px 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.action { min-height: 100px; border-radius: 18px; background: #e9edfb; font-size: 18px; font-weight: 600; }
+.pay-home { background: #eef1f5; gap: 7px; overflow: auto; text-align: left; }
+.pay-home .bar, .pay-home .demo { text-align: center; }
+.pay-home .demo { margin-top: -7px; }
+.pay-home section { padding: 8px 8px 10px; background: white; }
+.pay-home h2 { margin: 0 4px 6px; font-size: 18px; line-height: 1.2; }
+.actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.action { padding: 0; display: grid; justify-items: center; gap: 4px; background: none; font-size: 16px; font-weight: 600; line-height: 1.15; }
+.tile { width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; background: #2f4bc7; color: white; }
+.pale { background: #e9edfb; color: #2f4bc7; }
+.avatar { width: 48px; height: 48px; border-radius: 50%; }
 .camera { justify-content: center; align-items: center; gap: 16px; background: #4a3e33; color: white; }
 .qr { padding: 16px; display: grid; gap: 12px; justify-items: center; border-radius: 14px; background: white; }
 .middle { flex: 1; display: grid; place-content: center; font-size: 22px; }
@@ -69,7 +85,8 @@ button { border: 0; font: inherit; cursor: pointer; }
 .again { min-height: 56px; border-radius: 28px; background: #ffb22e; font-size: 20px; font-weight: 700; }
 
 /* Language choice */
-.logo { margin: 24px 0 8px; color: white; font-size: 44px; text-align: center; }
+.logo { margin: 20px 0 0; color: white; font-family: "Baloo 2", Mukta, sans-serif; font-size: 52px; line-height: 1; text-align: center; }
+.motto { margin: 0 0 8px; color: #d5e8e2; font-size: 21px; line-height: 1.35; text-align: center; }
 .white { background: white; }
 
 /* Phone calls */

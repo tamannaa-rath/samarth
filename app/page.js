@@ -4,16 +4,10 @@ import { useEffect, useState } from "react";
 import { DialPage, HelplineCall, Quiz } from "./ReportApp";
 import { Ringing, ScamCall } from "./CallApp";
 import PayApp, { PinPage } from "./PayApp";
+import PhoneHome, { appName } from "./PhoneHome";
 import { getStep } from "./lesson";
 import { speak } from "./voice";
 import { WORDS } from "./words";
-
-const APPS = [
-  { id: "pay", name: "UPI Pay", icon: "₹", color: "#2F4BC7" },
-  { id: "chat", name: "Chat", icon: "💬", color: "#23804F" },
-  { id: "phone", name: "Phone", icon: "📞", color: "#A9E0B4" },
-  { id: "photos", name: "Photos", icon: "🌄", color: "#FFFFFF" },
-];
 
 const SHOPS = [
   { name: "Sharma Vegetables", amount: "40", en: "vegetables", hi: "सब्ज़ी" },
@@ -35,6 +29,11 @@ export default function Home() {
   const shop = SHOPS[alone ? 1 : 0];
   const step = getStep(screen, shop, amount, pin, t);
   const inCall = ["ringing", "call", "trap", "fooled", "safe"].includes(screen);
+
+  // Which of the four steps is she on?
+  let stage = alone ? 2 : 1;
+  if (inCall) stage = 3;
+  if (reporting) stage = 4;
 
   // What to say out loud right now, and whether to show the ring.
   const quiet = alone && !helped && !reporting;
@@ -58,7 +57,6 @@ export default function Home() {
   if (screen === "final") say = t.final;
   if (screen === "real") say = t.real;
   const ending = { fooled: t.fooledTitle, safe: t.safeTitle, final: t.finalTitle, real: t.realTitle }[screen];
-  const opened = APPS.find((app) => app.id === screen);
 
   useEffect(() => {
     // The helper stays quiet while the phone rings and the scammer talks.
@@ -108,7 +106,8 @@ export default function Home() {
     return (
       <main className="page">
         <h1 className="logo">Samarth</h1>
-        <button className="start" onClick={() => setLang("hi")}>हिंदी</button>
+        <p className="motto">अब मुझे आता है<br />Now I can do it myself</p>
+        <button className="start" lang="hi" onClick={() => setLang("hi")}>हिंदी</button>
         <button className="start white" onClick={() => setLang("en")}>English</button>
       </main>
     );
@@ -116,6 +115,12 @@ export default function Home() {
 
   return (
     <main className="page" lang={lang}>
+      {screen !== "real" && (
+        <div className="stages">
+          {[1, 2, 3, 4].map((n) => <span key={n} className={n <= stage ? "on" : ""} />)}
+          <strong>{t.stages[stage - 1]}</strong>
+        </div>
+      )}
       <p className="guide">{ending ? "" : say}</p>
       {!inCall && !ending && screen !== "helpline" && (
         <button className="again" onClick={() => (quiet ? setHelped(true) : speak(say, lang))}>
@@ -125,15 +130,10 @@ export default function Home() {
       {screen === "trap" && <button className="again" onClick={() => speak(t.trapRead, lang)}>{t.readToMe}</button>}
 
       <div className="phone">
+        <div className="status"><span>10:30</span><span>{t.practice}</span></div>
+        <div className="screen">
         {screen === "home" ? (
-          <div className="apps">
-            {APPS.map((app) => (
-              <button key={app.id} className="app" onClick={() => openApp(app.id)}>
-                <span className={"icon" + (target === app.id ? " ring" : "")} style={{ background: app.color }}>{app.icon}</span>
-                {app.name}
-              </button>
-            ))}
-          </div>
+          <PhoneHome target={target} onOpen={openApp} />
         ) : PAY_SCREENS.includes(screen) ? (
           <PayApp screen={screen} go={go} shop={shop} onPaid={finishedPaying} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} target={target} t={t} />
         ) : screen === "ringing" ? (
@@ -162,10 +162,11 @@ export default function Home() {
           </div>
         ) : (
           <div className="opened">
-            <h1>You opened {opened.name}</h1>
+            <h1>{t.opened} {appName(screen)}</h1>
             <button className="back" onClick={() => go("home")}>{t.back}</button>
           </div>
         )}
+        </div>
       </div>
 
       {PAY_SCREENS.includes(screen) && (

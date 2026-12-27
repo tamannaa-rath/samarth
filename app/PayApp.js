@@ -1,4 +1,15 @@
+import { Avatar, LineIcon } from "./icons";
+
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓"];
+
+const SEND = [["mob", "To mobile"], ["bank", "To bank"], ["rs", "Balance"]];
+const BILLS = [["mob", "Mobile"], ["bulb", "Electricity"], ["gas", "Gas"], ["tv", "TV"]];
+const PEOPLE = [
+  { name: "Ravi", skin: "#b87b4f", hair: "#1b1b1b", shirt: "#3e6fb0" },
+  { name: "Pooja", skin: "#c98f63", hair: "#2a1710", shirt: "#b4432f" },
+  { name: "Papa", skin: "#a86c44", hair: "#d5d5d5", shirt: "#f1f1f1" },
+  { name: "Sunita", skin: "#d3a077", hair: "#8c8c8c", shirt: "#6b4e9b" },
+];
 
 export function Keypad({ value, setValue, max, onDone, ring }) {
   function press(key) {
@@ -61,14 +72,36 @@ export default function PayApp({ screen, go, shop, onPaid, amount, setAmount, pi
 
   if (screen === "pay") {
     return (
-      <div className="payapp">
+      <div className="payapp pay-home">
         <h1 className="bar">UPI Pay</h1>
         <p className="demo">{t.demo}</p>
-        <div className="actions">
-          <button className={"action" + ring("scan")} onClick={() => go("scan")}>🔳<br />Scan QR</button>
-          <button className="action">📱<br />To mobile</button>
-          <button className="action">🏦<br />To bank</button>
-        </div>
+        <section>
+          <h2>Send money</h2>
+          <div className="actions">
+            <button className="action" onClick={() => go("scan")}>
+              <span className={"tile" + ring("scan")}><LineIcon name="qr" /></span>Scan QR
+            </button>
+            {SEND.map(([icon, name]) => (
+              <button key={name} className="action"><span className="tile"><LineIcon name={icon} /></span>{name}</button>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2>Bills and recharge</h2>
+          <div className="actions">
+            {BILLS.map(([icon, name]) => (
+              <button key={name} className="action"><span className="tile pale"><LineIcon name={icon} /></span>{name}</button>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2>People</h2>
+          <div className="actions">
+            {PEOPLE.map((person) => (
+              <button key={person.name} className="action"><Avatar {...person} />{person.name}</button>
+            ))}
+          </div>
+        </section>
       </div>
     );
   }
