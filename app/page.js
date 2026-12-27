@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PayApp from "./PayApp";
 
 const APPS = [
   { id: "pay", name: "UPI Pay", icon: "₹", color: "#2F4BC7" },
@@ -9,10 +10,23 @@ const APPS = [
   { id: "photos", name: "Photos", icon: "🌄", color: "#FFFFFF" },
 ];
 
+const SHOP = { name: "Sharma Vegetables", amount: "40" };
+const PAY_SCREENS = ["pay", "scan", "amount", "pin", "paid"];
+
 export default function Home() {
   const [screen, setScreen] = useState("home");
+  const [amount, setAmount] = useState("");
+  const [pin, setPin] = useState("");
   const openApp = APPS.find((app) => app.id === screen);
 
+  function go(next) {
+    if (next === "home") {
+      setAmount("");
+      setPin("");
+    }
+    setScreen(next);
+  }
+  
   return (
     <main className="page">
       <p className="guide">Touch any picture. You can't break anything.</p>
@@ -27,6 +41,8 @@ export default function Home() {
               </button>
             ))}
           </div>
+        ) : PAY_SCREENS.includes(screen) ? (
+          <PayApp screen={screen} go={go} shop={SHOP} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} />
         ) : (
           <div className="opened">
             <h1>You opened {openApp.name}</h1>
@@ -34,6 +50,9 @@ export default function Home() {
           </div>
         )}
       </div>
+      {PAY_SCREENS.includes(screen) && (
+        <button className="home-button" onClick={() => go("home")}>Home</button>
+      )}
     </main>
   );
 }
