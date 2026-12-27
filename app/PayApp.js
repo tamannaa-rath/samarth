@@ -1,6 +1,6 @@
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "✓"];
 
-function Keypad({ value, setValue, max, onDone, ring }) {
+export function Keypad({ value, setValue, max, onDone, ring }) {
   function press(key) {
     if (key === "✓") onDone();
     else if (key === "⌫") setValue(value.slice(0, -1));
@@ -41,14 +41,14 @@ function QrCode() {
   );
 }
 
-export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPin, target }) {
+export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPin, target, t }) {
   const ring = (name) => (target === name ? " ring" : "");
 
   if (screen === "pay") {
     return (
       <div className="payapp">
         <h1 className="bar">UPI Pay</h1>
-        <p className="demo">Practice app. Pretend money.</p>
+        <p className="demo">{t.demo}</p>
         <div className="actions">
           <button className={"action" + ring("scan")} onClick={() => go("scan")}>🔳<br />Scan QR</button>
           <button className="action">📱<br />To mobile</button>
@@ -65,7 +65,7 @@ export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPi
           <strong>{shop.name}</strong>
           <QrCode />
         </button>
-        <p>Touch the square to scan it</p>
+        <p>{t.scanNote}</p>
       </div>
     );
   }
@@ -74,7 +74,7 @@ export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPi
     return (
       <div className="payapp">
         <h1 className="bar">Pay a shop</h1>
-        <p className="demo">Practice app. Pretend money.</p>
+        <p className="demo">{t.demo}</p>
         <div className="middle">
           <strong>{shop.name}</strong>
           <span className="money">₹{amount || "0"}</span>
@@ -88,7 +88,7 @@ export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPi
     return (
       <div className="payapp">
         <h1 className="bar">₹{amount} to {shop.name}</h1>
-        <p className="demo">Practice PIN: 1234. Never type your real PIN here.</p>
+        <p className="demo">{t.pinNote}</p>
         <div className="middle">
           <strong>Enter UPI PIN</strong>
           <span className="money">{"●".repeat(pin.length) || "– – – –"}</span>
@@ -102,7 +102,7 @@ export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPi
     <div className="payapp paid">
       <span className="money">✓ ₹{amount}</span>
       <p>Paid to {shop.name}</p>
-      <button className={"back" + ring("done")} onClick={() => go("home")}>Done</button>
+      <button className={"back" + ring("done")} onClick={() => go("home")}>{t.done}</button>
     </div>
   );
 }

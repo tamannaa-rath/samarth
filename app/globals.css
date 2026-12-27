@@ -57,13 +57,17 @@ button { border: 0; font: inherit; cursor: pointer; }
 .key { min-height: 56px; border-radius: 12px; background: white; font-size: 26px; font-weight: 700; }
 .tick { background: #2f4bc7; color: white; }
 .paid { justify-content: center; align-items: center; gap: 12px; background: #1e7a46; color: white; }
-.home-button { min-height: 56px; border-radius: 28px; background: white; font-size: 20px; font-weight: 700; }
 
 /* The guiding ring */
 .ring { outline: 6px solid #e8590c; outline-offset: -2px; animation: glow 1.2s ease-in-out infinite; }
 @keyframes glow { 50% { outline-color: #ffb22e; } }
 @media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+.home-button { min-height: 56px; border-radius: 28px; background: white; font-size: 20px; font-weight: 700; }
 
 /* Voice */
 .start { flex: 1; border-radius: 34px; background: #ffb22e; font-size: 36px; font-weight: 800; }
 .again { min-height: 56px; border-radius: 28px; background: #ffb22e; font-size: 20px; font-weight: 700; }
+
+/* Language choice */
+.logo { margin: 24px 0 8px; color: white; font-size: 44px; text-align: center; }
+.white { background: white; }

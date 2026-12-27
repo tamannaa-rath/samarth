@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import PayApp from "./PayApp";
 import { getStep } from "./lesson";
 import { speak } from "./voice";
+import { WORDS } from "./words";
 
 const APPS = [
   { id: "pay", name: "UPI Pay", icon: "₹", color: "#2F4BC7" },
@@ -12,20 +13,21 @@ const APPS = [
   { id: "photos", name: "Photos", icon: "🌄", color: "#FFFFFF" },
 ];
 
-const SHOP = { name: "Sharma Vegetables", amount: "40" };
+const SHOP = { name: "Sharma Vegetables", amount: "40", en: "vegetables", hi: "सब्ज़ी" };
 const PAY_SCREENS = ["pay", "scan", "amount", "pin", "paid"];
 
 export default function Home() {
-  const [started, setStarted] = useState(false);
+  const [lang, setLang] = useState(null);
   const [screen, setScreen] = useState("home");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
-  const step = getStep(screen, SHOP, amount, pin);
+  const t = WORDS[lang || "en"];
+  const step = getStep(screen, SHOP, amount, pin, t);
   const openApp = APPS.find((app) => app.id === screen);
 
   useEffect(() => {
-    if (started) speak(step.say);
-  }, [started, step.say]);
+    if (lang) speak(step.say, lang);
+  }, [lang, step.say]);
 
   function go(next) {
     if (next === "home") {
@@ -35,18 +37,20 @@ export default function Home() {
     setScreen(next);
   }
 
-  if (!started) {
+  if (!lang) {
     return (
       <main className="page">
-        <button className="start" onClick={() => setStarted(true)}>👆<br />Touch to begin</button>
+        <h1 className="logo">Samarth</h1>
+        <button className="start" onClick={() => setLang("hi")}>हिंदी</button>
+        <button className="start white" onClick={() => setLang("en")}>English</button>
       </main>
     );
   }
-  
+
   return (
-    <main className="page">
+    <main className="page" lang={lang}>
       <p className="guide">{step.say}</p>
-      <button className="again" onClick={() => speak(step.say)}>🔊 Say it again</button>
+      <button className="again" onClick={() => speak(step.say, lang)}>{t.again}</button>
 
       <div className="phone">
         {screen === "home" ? (
@@ -59,16 +63,17 @@ export default function Home() {
             ))}
           </div>
         ) : PAY_SCREENS.includes(screen) ? (
-          <PayApp target={step.target} screen={screen} go={go} shop={SHOP} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} />
+          <PayApp screen={screen} go={go} shop={SHOP} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} target={step.target} t={t} />
         ) : (
           <div className="opened">
             <h1>You opened {openApp.name}</h1>
-            <button className="back" onClick={() => setScreen("home")}>Back</button>
+            <button className="back" onClick={() => setScreen("home")}>{t.back}</button>
           </div>
         )}
       </div>
+
       {PAY_SCREENS.includes(screen) && (
-        <button className="home-button" onClick={() => go("home")}>Home</button>
+        <button className="home-button" onClick={() => go("home")}>{t.home}</button>
       )}
     </main>
   );
