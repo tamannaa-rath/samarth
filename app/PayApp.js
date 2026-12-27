@@ -41,7 +41,22 @@ function QrCode() {
   );
 }
 
-export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPin, target, t }) {
+// The PIN page. The scammer uses the same page, just as in real life.
+export function PinPage({ to, pin, setPin, onRight, t, ring }) {
+  return (
+    <div className="payapp">
+      <h1 className="bar">₹{to.amount} to {to.name}</h1>
+      <p className="demo">{t.pinNote}</p>
+      <div className="middle">
+        <strong>Enter UPI PIN</strong>
+        <span className="money">{"●".repeat(pin.length) || "– – – –"}</span>
+      </div>
+      <Keypad value={pin} setValue={setPin} max={4} ring={ring} onDone={() => (pin === "1234" ? onRight() : setPin(""))} />
+    </div>
+  );
+}
+
+export default function PayApp({ screen, go, shop, onPaid, amount, setAmount, pin, setPin, target, t }) {
   const ring = (name) => (target === name ? " ring" : "");
 
   if (screen === "pay") {
@@ -85,24 +100,14 @@ export default function PayApp({ screen, go, shop, amount, setAmount, pin, setPi
   }
 
   if (screen === "pin") {
-    return (
-      <div className="payapp">
-        <h1 className="bar">₹{amount} to {shop.name}</h1>
-        <p className="demo">{t.pinNote}</p>
-        <div className="middle">
-          <strong>Enter UPI PIN</strong>
-          <span className="money">{"●".repeat(pin.length) || "– – – –"}</span>
-        </div>
-        <Keypad value={pin} setValue={setPin} max={4} ring={ring} onDone={() => (pin === "1234" ? go("paid") : setPin(""))} />
-      </div>
-    );
+    return <PinPage to={shop} pin={pin} setPin={setPin} onRight={() => go("paid")} t={t} ring={ring} />;
   }
 
   return (
     <div className="payapp paid">
       <span className="money">✓ ₹{amount}</span>
       <p>Paid to {shop.name}</p>
-      <button className={"back" + ring("done")} onClick={() => go("home")}>{t.done}</button>
+      <button className={"back" + ring("done")} onClick={onPaid}>{t.done}</button>
     </div>
   );
 }
