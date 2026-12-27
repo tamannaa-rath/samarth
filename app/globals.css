@@ -58,3 +58,8 @@ button { border: 0; font: inherit; cursor: pointer; }
 .tick { background: #2f4bc7; color: white; }
 .paid { justify-content: center; align-items: center; gap: 12px; background: #1e7a46; color: white; }
 .home-button { min-height: 56px; border-radius: 28px; background: white; font-size: 20px; font-weight: 700; }
+
+/* The guiding ring */
+.ring { outline: 6px solid #e8590c; outline-offset: -2px; animation: glow 1.2s ease-in-out infinite; }
+@keyframes glow { 50% { outline-color: #ffb22e; } }
+@media (prefers-reduced-motion: reduce) { .ring { animation: none; } }

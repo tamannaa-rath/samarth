@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PayApp from "./PayApp";
+import { getStep } from "./lesson";
 
 const APPS = [
   { id: "pay", name: "UPI Pay", icon: "₹", color: "#2F4BC7" },
@@ -17,6 +18,7 @@ export default function Home() {
   const [screen, setScreen] = useState("home");
   const [amount, setAmount] = useState("");
   const [pin, setPin] = useState("");
+  const step = getStep(screen, SHOP, amount, pin);
   const openApp = APPS.find((app) => app.id === screen);
 
   function go(next) {
@@ -29,20 +31,20 @@ export default function Home() {
   
   return (
     <main className="page">
-      <p className="guide">Touch any picture. You can't break anything.</p>
+      <p className="guide">{step.say}</p>
 
       <div className="phone">
         {screen === "home" ? (
           <div className="apps">
             {APPS.map((app) => (
               <button key={app.id} className="app" onClick={() => setScreen(app.id)}>
-                <span className="icon" style={{ background: app.color }}>{app.icon}</span>
+                <span className={"icon" + (step.target === app.id ? " ring" : "")} style={{ background: app.color }}>{app.icon}</span>
                 {app.name}
               </button>
             ))}
           </div>
         ) : PAY_SCREENS.includes(screen) ? (
-          <PayApp screen={screen} go={go} shop={SHOP} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} />
+          <PayApp target={step.target} screen={screen} go={go} shop={SHOP} amount={amount} setAmount={setAmount} pin={pin} setPin={setPin} />
         ) : (
           <div className="opened">
             <h1>You opened {openApp.name}</h1>
