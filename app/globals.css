@@ -63,3 +63,7 @@ button { border: 0; font: inherit; cursor: pointer; }
 .ring { outline: 6px solid #e8590c; outline-offset: -2px; animation: glow 1.2s ease-in-out infinite; }
 @keyframes glow { 50% { outline-color: #ffb22e; } }
 @media (prefers-reduced-motion: reduce) { .ring { animation: none; } }
+
+/* Voice */
+.start { flex: 1; border-radius: 34px; background: #ffb22e; font-size: 36px; font-weight: 800; }
+.again { min-height: 56px; border-radius: 28px; background: #ffb22e; font-size: 20px; font-weight: 700; }
