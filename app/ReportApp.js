@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Keypad } from "./PayApp";
-import { listen, speak, stopSpeaking } from "./voice";
+import { listen, speak, stopSpeaking, whyNotHeard } from "./voice";
 
 export function DialPage({ dial, setDial, target, onCall }) {
   const ring = (name) => (target === name ? " ring" : "");
@@ -36,7 +36,7 @@ export function HelplineCall({ t, lang, onDone }) {
     const heard = await listen(lang);
     setBusy(false);
     if (heard) next();
-    else speak(t.notHeard, lang);
+    else speak(t.micProblem[whyNotHeard()] || t.notHeard, lang);
   }
 
   return (

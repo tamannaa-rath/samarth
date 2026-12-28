@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { listen, speak, startRinging, stopSpeaking } from "./voice";
+import { listen, speak, startRinging, stopSpeaking, whyNotHeard } from "./voice";
 import { hasSecretNumber, scammerHello, scammerReply } from "./scammer";
 
 export function Ringing({ t, onAnswer, onDecline }) {
@@ -56,7 +56,7 @@ export function ScamCall({ t, lang, onTake, onCut }) {
     const heard = await listen(lang);
     if (!onCall.current) return;
     if (heard) await say(heard);
-    else setNote(t.notHeard);
+    else setNote(t.micProblem[whyNotHeard()] || t.notHeard);
     setBusy(false);
   }
 

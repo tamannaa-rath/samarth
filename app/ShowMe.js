@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { asksForSecret, choose } from "./pointer";
 import { readPicture } from "./reader";
 import { hasSecretNumber } from "./scammer";
-import { listen, speak, stopSpeaking } from "./voice";
+import { listen, speak, stopSpeaking, whyNotHeard } from "./voice";
 
 // Points at a button on a picture of a real screen or form.
 export default function ShowMe({ t, lang, onClose }) {
@@ -76,7 +76,7 @@ export default function ShowMe({ t, lang, onClose }) {
     if (turn.current !== mine) return;
     setBusy(false);
     if (wish) find(wish);
-    else setMessage(t.showNotHeard);
+    else setMessage(t.micProblem[whyNotHeard()] || t.showNotHeard);
   }
 
   return (

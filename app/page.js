@@ -9,7 +9,7 @@ import PhoneHome, { appName } from "./PhoneHome";
 import { getStep } from "./lesson";
 import { helperReply } from "./helper";
 import { hasSecretNumber } from "./scammer";
-import { listen, speak } from "./voice";
+import { listen, speak, whyNotHeard } from "./voice";
 import { WORDS } from "./words";
 
 const SHOPS = [
@@ -31,6 +31,7 @@ export default function Home() {
   const [pin, setPin] = useState("");
   const [answer, setAnswer] = useState(null); // the helper's answer to her question
   const [asking, setAsking] = useState(false);
+  const [showQuestions, setShowQuestions] = useState(false); // for when the microphone doesn't work
   const [record, setRecord] = useState(EMPTY_RECORD); // how practice went, kept only until she restarts
   const askedOn = useRef(null); // the screen she asked on, so a late answer isn't spoken elsewhere
   const t = WORDS[lang || "en"];
@@ -79,6 +80,7 @@ export default function Home() {
     }
     setHelped(false);
     setAnswer(null);
+    setShowQuestions(false);
     askedOn.current = null;
     setScreen(next);
   }
@@ -105,11 +107,27 @@ export default function Home() {
     setAsking(true);
     askedOn.current = screen;
     const heard = await listen(lang);
-    let text = t.askAgain;
-    if (hasSecretNumber(heard)) text = t.secret;
-    else if (heard) text = await helperReply(heard, lang, screen);
+    if (askedOn.current !== screen) return setAsking(false);
+    if (heard) return answerTo(heard);
     setAsking(false);
-    if (askedOn.current === screen) setAnswer({ text });
+    setShowQuestions(true);
+    setAnswer({ text: t.micProblem[whyNotHeard()] || t.askAgain });
+  }
+
+  async function answerTo(question) {
+    setAsking(true);
+    askedOn.current = screen;
+    const text = hasSecretNumber(question) ? t.secret : await helperReply(question, lang, screen);
+    setAsking(false);
+    if (askedOn.current !== screen) return;
+    setShowQuestions(false);
+    setAnswer({ text });
+  }
+
+  function typedQuestion(event) {
+    event.preventDefault();
+    const question = new FormData(event.target).get("question").trim();
+    if (question) answerTo(question);
   }
 
   // Paid the first shop: do it alone. Paid the second shop: the phone rings.
@@ -170,6 +188,17 @@ export default function Home() {
             {quiet && !answer ? t.helpMe : t.again}
           </button>
           <button className="again white" disabled={asking} onClick={ask}>{asking ? t.listening : t.askMe}</button>
+        </div>
+      )}
+      {showQuestions && (
+        <div className="questions">
+          {t.askThese.map((question) => (
+            <button key={question} className="choice" disabled={asking} onClick={() => answerTo(question)}>{question}</button>
+          ))}
+          <form onSubmit={typedQuestion}>
+            <input name="question" maxLength={150} aria-label={t.typeHere} placeholder={t.typeHere} />
+            <button className="choice" disabled={asking}>{t.askButton}</button>
+          </form>
         </div>
       )}
       {screen === "trap" && <button className="again" onClick={() => speak(t.trapRead, lang)}>{t.readToMe}</button>}

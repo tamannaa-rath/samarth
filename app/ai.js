@@ -5,7 +5,7 @@ export async function askAI(role, text, lang, screen, lines) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ role, text: text.slice(0, 200), lang, screen, lines }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) return "";
     return (await response.json()).reply || "";

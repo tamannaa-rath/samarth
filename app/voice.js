@@ -13,22 +13,38 @@ export function stopSpeaking() {
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
 }
 
+let problem = "quiet";
+
+// Why listening failed: "quiet" (heard nothing), "blocked" (no permission or microphone) or "browser" (can't listen).
+export function whyNotHeard() {
+  return problem;
+}
+
 // Listens to one sentence and gives it back as text. Gives "" if it heard nothing.
 export function listen(lang) {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  problem = Recognition ? "quiet" : "browser";
   if (!Recognition) return Promise.resolve("");
   stopSpeaking();
   return new Promise((resolve) => {
+    let heard = ""; // some browsers never send a final result, so we keep the latest words
     const ear = new Recognition();
     ear.lang = lang === "hi" ? "hi-IN" : "en-IN";
-    ear.onresult = (event) => resolve(event.results[0][0].transcript);
-    ear.onerror = () => resolve("");
-    ear.onend = () => resolve("");
+    ear.interimResults = true;
+    ear.onresult = (event) => {
+      heard = [...event.results].map((result) => result[0].transcript).join(" ").trim();
+      if (event.results[event.results.length - 1].isFinal) resolve(heard);
+    };
+    ear.onerror = (event) => {
+      if (["not-allowed", "audio-capture"].includes(event.error)) problem = "blocked";
+      if (["network", "service-not-allowed", "language-not-supported"].includes(event.error)) problem = "browser";
+      console.warn("Listening stopped:", event.error);
+      resolve(heard);
+    };
+    ear.onend = () => resolve(heard);
     ear.start();
-    setTimeout(() => {
-      ear.abort(); // give up after 10 seconds, so the button never gets stuck
-      resolve("");
-    }, 10000);
+    setTimeout(() => ear.stop(), 9000);
+    setTimeout(() => resolve(heard), 10000); // give up, so the button never gets stuck
   });
 }
 
