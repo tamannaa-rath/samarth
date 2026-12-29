@@ -225,9 +225,9 @@ Three people aged 67 to 79 tried Samarth. **All three could mostly follow the le
 | **Who** | 3 people, aged 67 to 79 |
 | **What they tried** | The practice phone |
 | **Result** | They could mostly follow it |
-| **Not measured yet** | Whether they can do the same tasks on their own phones afterwards |
+| **On their own phones afterwards** | 2 of 3 could do the same tasks |
 
-This was a small, informal test. It suggests that people in this age group can follow the lesson, but it doesn't prove that the skills last or carry over to a real phone.
+This was a small, informal test. It suggests that the practice can carry over to a real phone, but three people can't prove it, and we haven't checked how long it lasts.
 
 - They used it in English.
 - All three reached the end.
