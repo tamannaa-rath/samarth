@@ -16,18 +16,18 @@ A practice phone, in Hindi and English, where older people learn to pay by UPI, 
 
 ## Contents
 
-[The problem](#the-problem) ·
-[How it works](#how-it-works) ·
-[Screenshots](#screenshots) ·
-[Architecture](#architecture) ·
-[Show me](#show-me-help-on-a-real-screen) ·
-[Where AI is used](#where-ai-is-used) ·
-[Safety and privacy](#safety-and-privacy) ·
-[Testing](#testing) ·
-[Run it](#run-it) ·
-[Project structure](#project-structure) ·
-[Limits](#limits) ·
-[What's next](#whats-next)
+- [The problem](#the-problem) 
+- [How it works](#how-it-works) 
+- [Screenshots](#screenshots) 
+- [Architecture](#architecture) 
+- [Show me](#show-me-help-on-a-real-screen) 
+- [Where AI is used](#where-ai-is-used) 
+- [Safety and privacy](#safety-and-privacy) 
+- [Testing](#testing) 
+- [Run it](#run-it) 
+- [Project structure](#project-structure) 
+- [Limits](#limits) 
+- [What's next](#whats-next)
 
 ## The problem
 
